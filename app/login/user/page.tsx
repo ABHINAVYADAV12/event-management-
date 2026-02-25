@@ -1,0 +1,134 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+export default function UserLoginPage() {
+    const [userId, setUserId] = useState("");
+    const [password, setPassword] = useState("");
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+
+        try {
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: userId, password, role: "USER" }), // Fixed: Send 'email' instead of 'userId'
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || "Login failed");
+            }
+
+            console.log("User logged in successfully:", data);
+            window.location.href = "/user/dashboard";
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <main style={{
+            minHeight: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%)"
+        }}>
+            <div className="glass-card" style={{ width: "100%", maxWidth: "600px", textAlign: "center" }}>
+                <div style={{
+                    background: "var(--primary)",
+                    padding: "1rem",
+                    borderRadius: "8px",
+                    marginBottom: "3rem",
+                    color: "white",
+                    fontWeight: "600",
+                    fontSize: "1.25rem"
+                }}>
+                    Event Management System
+                </div>
+
+                {error && <div style={{ color: "#ff4d4d", marginBottom: "1rem", background: "rgba(255, 77, 77, 0.1)", padding: "0.5rem", borderRadius: "4px" }}>{error}</div>}
+
+                <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: "1rem", alignItems: "center" }}>
+                        <div style={{
+                            background: "var(--primary)",
+                            color: "white",
+                            padding: "0.75rem",
+                            borderRadius: "8px",
+                            fontWeight: "600",
+                            textAlign: "center"
+                        }}>
+                            User Id
+                        </div>
+                        <input
+                            type="text"
+                            value={userId}
+                            onChange={(e) => setUserId(e.target.value)}
+                            placeholder="User"
+                            style={{
+                                background: "rgba(59, 130, 246, 0.2)",
+                                border: "1px solid var(--primary)",
+                                borderRadius: "8px",
+                                padding: "0.75rem",
+                                color: "white",
+                                fontSize: "1rem"
+                            }}
+                        />
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: "1rem", alignItems: "center" }}>
+                        <div style={{
+                            background: "var(--primary)",
+                            color: "white",
+                            padding: "0.75rem",
+                            borderRadius: "8px",
+                            fontWeight: "600",
+                            textAlign: "center"
+                        }}>
+                            Password
+                        </div>
+                        <input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="User"
+                            style={{
+                                background: "rgba(59, 130, 246, 0.2)",
+                                border: "1px solid var(--primary)",
+                                borderRadius: "8px",
+                                padding: "0.75rem",
+                                color: "white",
+                                fontSize: "1rem"
+                            }}
+                        />
+                    </div>
+
+                    <div style={{ display: "flex", justifyContent: "center", gap: "2rem", marginTop: "2rem" }}>
+                        <button type="button" className="btn-primary" style={{ background: "#4a4a4a" }}>Cancel</button>
+                        <button type="submit" className="btn-primary" style={{ background: "#6a6a6a" }} disabled={loading}>
+                            {loading ? "Logging in..." : "Login"}
+                        </button>
+                    </div>
+
+                    <div style={{ marginTop: "1rem" }}>
+                        <Link href="/signup/user" style={{ color: "var(--primary)", fontSize: "0.9rem" }}>
+                            Don't have an account? Sign Up
+                        </Link>
+                    </div>
+                </form>
+            </div>
+        </main>
+    );
+}
